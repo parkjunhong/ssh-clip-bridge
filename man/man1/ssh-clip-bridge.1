@@ -1,0 +1,129 @@
+.TH SSH-CLIP-BRIDGE 1 "2026-12-28" "ssh-clip-bridge 2026.12.28.2" "User Commands"
+.SH NAME
+ssh-clip-bridge \- Write-only SSH clipboard bridge daemon and client synchronizing CLIPBOARD and PRIMARY over SSH RemoteForward
+.SH SYNOPSIS
+.B ssh-clip-bridge
+.I subcommand
+[\fIoptions\fR]
+.br
+.B ssh-clip-bridge
+\fB\-\-version\fR | \fB\-\-help\fR
+.SH DESCRIPTION
+.B ssh-clip-bridge
+is a zero-dependency static Go (\fBCGO_ENABLED=0\fR) Write-Only SSH clipboard
+bridge daemon and reusable Go client library designed for remote CLI/TUI tools
+(such as \fBdockmon\fR and \fBsecaudit\fR) without relying on OSC 52.
+.PP
+On Linux desktops it synchronizes both \fBCLIPBOARD\fR (\fBCtrl+V\fR /
+\fBCtrl+Shift+V\fR) and \fBPRIMARY\fR (\fBShift+Insert\fR / middle-click)
+simultaneously via \fBwl-copy\fR, \fBxclip\fR, \fBxsel\fR, or a built-in pure
+Go X11 (\fBxgb\fR) selection owner, with automatic \fBsystemd \-\-user\fR GUI
+environment refresh on retry. On macOS it writes via \fBpbcopy\fR and on WSL
+via \fBclip.exe\fR.
+.PP
+All CLI flags strictly follow the \fBLong Option only\fR convention; single-dash
+short options (such as \fB\-h\fR or \fB\-p\fR) are intentionally rejected.
+.SH SUBCOMMANDS
+.TP
+.B serve
+Run the Write-Only \fBDOCKMON1\fR-compatible clipboard bridge daemon in the
+foreground, bound strictly to loopback (\fI127.0.0.1\fR) and/or a \fB0600\fR
+Unix domain socket.
+.TP
+.B setup
+Idempotently configure \fI~/.ssh/config\fR (\fB0600\fR, warning-free
+\fBControlMaster auto\fR + \fBMatch !user git !exec\fR + \fBRemoteForward\fR)
+and a user background service (\fBsystemd \-\-user\fR on Linux,
+\fBLaunchAgent\fR on macOS). If a shared bridge, legacy
+\fBdockmon-clipboard-bridge.service\fR, or target port listener is already
+installed/running, \fBsetup\fR keeps the existing state intact unless
+\fB\-\-migrate\fR or \fB\-\-force\fR is explicitly specified.
+.TP
+.B status
+Inspect shared and legacy bridge services, loopback/Unix listeners,
+\fI~/.ssh/config\fR marker blocks, and available local clipboard backends.
+.TP
+.B copy
+Copy UTF-8 text from \fIstdin\fR or \fB\-\-text\fR using the standard channel
+priority (local OS/X11 -> \fBssh-clip-bridge\fR -> OSC 52 fallback).
+.TP
+.B uninstall
+Disable and remove \fBssh-clip-bridge.service\fR (or macOS LaunchAgent) and
+remove the \fBssh-clip-bridge\fR marker block from \fI~/.ssh/config\fR.
+.SH OPTIONS
+.TP
+.BI \-\-port " PORT"
+Loopback TCP port (\fI127.0.0.1:PORT\fR, default: \fB24891\fR; \fB0\fR disables
+TCP in \fBserve\fR).
+.TP
+.BI \-\-socket " PATH"
+Unix domain socket path (\fB0600\fR). Tried before TCP when set.
+.TP
+.BI \-\-bin " PATH"
+[\fBsetup\fR] Explicit path to the \fBssh-clip-bridge\fR binary registered in
+the service definition.
+.TP
+.B \-\-force
+[\fBsetup\fR] Force reconfiguration even when a bridge service or listener is
+already present.
+.TP
+.B \-\-migrate
+[\fBsetup\fR] Migrate safely from legacy \fBdockmon-clipboard-bridge.service\fR
+and legacy SSH config markers to the shared \fBssh-clip-bridge\fR service.
+.TP
+.B \-\-no\-systemd
+[\fBsetup\fR|\fBuninstall\fR] Skip user daemon service management.
+.TP
+.B \-\-no\-ssh\-config
+[\fBsetup\fR|\fBuninstall\fR] Skip \fI~/.ssh/config\fR marker updates.
+.TP
+.B \-\-json
+[\fBstatus\fR] Print diagnostic status as JSON.
+.TP
+.BI \-\-text " TEXT"
+[\fBcopy\fR] Copy the specified UTF-8 string instead of reading \fIstdin\fR.
+.TP
+.B \-\-bridge\-only
+[\fBcopy\fR] Send directly to \fBssh-clip-bridge\fR without local or OSC 52
+fallback.
+.TP
+.B \-\-local\-only
+[\fBcopy\fR] Write directly to local OS clipboard backends only.
+.TP
+.B \-\-verbose
+Emit diagnostic logs to \fIstderr\fR.
+.TP
+.B \-\-version
+Print version, build date, commit hash, and file version, then exit.
+.TP
+.B \-\-help
+Display usage information and exit.
+.SH PROTOCOL
+Uses the Write-Only \fBDOCKMON1\fR binary framing protocol (100% compatible with
+\fBdockmon\fR and \fBsecaudit\fR): 8-byte ASCII magic \fB"DOCKMON1"\fR, 4-byte
+big-endian \fBuint32\fR payload length (\fB1 .. 2 MiB\fR), and UTF-8 payload.
+Responds with \fB"OK\\n"\fR on success or \fB"ERR\\n"\fR on error. Clipboard read
+operations are never supported.
+.SH EXAMPLES
+.nf
+ssh-clip-bridge setup
+ssh-clip-bridge setup --migrate
+ssh-clip-bridge status --json
+ssh-clip-bridge serve --port 24891
+printf 'hello' | ssh-clip-bridge copy --bridge-only
+.fi
+.SH FILES
+.TP
+.I ~/.ssh/config
+SSH client configuration (mode \fB0600\fR) holding the \fBssh-clip-bridge\fR
+marker block.
+.TP
+.I ~/.config/systemd/user/ssh-clip-bridge.service
+Linux \fBsystemd \-\-user\fR service definition.
+.TP
+.I ~/Library/LaunchAgents/io.github.parkjunhong.ssh-clip-bridge.plist
+macOS LaunchAgent definition.
+.SH AUTHOR
+parkjunhong77@gmail.com
+.SH LICENSE
+Apache License 2.0
