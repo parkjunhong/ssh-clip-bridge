@@ -8,7 +8,7 @@
 # @installation :
 # 1. `$HOME/bin/scriptctl` 또는 `/usr/local/bin/scriptctl` 도구를 통해 설치하십시오.
 # @version : dev
-# readonly SCRIPT_FILE_VERSION="2026.12.28.1"
+# readonly SCRIPT_FILE_VERSION="2026.12.28.2"
 # =======================================
 
 # =======================================

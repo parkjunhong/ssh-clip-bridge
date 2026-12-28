@@ -21,7 +21,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/parkjunhong/ssh-clip-bridge/clipbridge"
+	"github.com/parkjunhong/ssh-clip-bridge/src/clipbridge"
 	"github.com/parkjunhong/ssh-clip-bridge/src/internal/daemon"
 	"github.com/parkjunhong/ssh-clip-bridge/src/internal/setup"
 	"github.com/parkjunhong/ssh-clip-bridge/src/internal/spinner"
