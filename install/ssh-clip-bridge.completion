@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# =======================================
+# @author : parkjunhong77@gmail.com
+# @title : Bash completion for ssh-clip-bridge
+# @license : Apache License 2.0
+# @since : 2026-12-28
+# @desc : support macOS 11.2.3, Ubuntu 18.04 or higher, RockyOS 8 or higher, Arch Linux, Alpine Linux
+# @installation :
+# 1. `$HOME/bin/scriptctl` 또는 `/usr/local/bin/scriptctl` 도구를 통해 설치하십시오.
+# @version : dev
+# readonly SCRIPT_FILE_VERSION="2026.12.28.1"
+# =======================================
+
+# =======================================
+# Bash Completion Parameter Description
+#
+# - $1: Name of the command being completed.
+# - $2: Word being completed.
+# - $3: Word preceding the word being completed.
+# - COMP_WORDS: Array containing all words on the current command line.
+# - COMP_CWORD: Index of $COMP_WORDS containing the current cursor position.
+# - COMP_LINE: Current command line.
+# - COMPREPLY: Array variable into which Bash stores possible completions.
+# =======================================
+
+_ssh_clip_bridge_completion() {
+  local cur="${COMP_WORDS[COMP_CWORD]}"
+  local prev=""
+  if (( COMP_CWORD > 0 )); then
+    prev="${COMP_WORDS[COMP_CWORD-1]}"
+  fi
+
+  local subcmd=""
+  if (( COMP_CWORD > 1 )); then
+    subcmd="${COMP_WORDS[1]}"
+  fi
+
+  if (( COMP_CWORD == 1 )); then
+    local top="serve setup status copy uninstall --version --help"
+    COMPREPLY=( $(compgen -W "${top}" -- "${cur}") )
+    return 0
+  fi
+
+  case "${prev}" in
+    --port)
+      COMPREPLY=( $(compgen -W "24891 0" -- "${cur}") )
+      return 0
+      ;;
+    --socket|--bin)
+      COMPREPLY=( $(compgen -f -- "${cur}") )
+      return 0
+      ;;
+    --text)
+      return 0
+      ;;
+  esac
+
+  local opts=""
+  case "${subcmd}" in
+    serve)
+      opts="--port --socket --verbose --version --help"
+      ;;
+    setup)
+      opts="--port --socket --bin --force --migrate --no-systemd --no-ssh-config --verbose --version --help"
+      ;;
+    status)
+      opts="--port --socket --json --verbose --version --help"
+      ;;
+    copy)
+      opts="--port --socket --text --bridge-only --local-only --verbose --version --help"
+      ;;
+    uninstall)
+      opts="--no-systemd --no-ssh-config --verbose --version --help"
+      ;;
+    *)
+      opts="--version --help"
+      ;;
+  esac
+
+  COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
+  return 0
+}
+
+complete -F _ssh_clip_bridge_completion ssh-clip-bridge
