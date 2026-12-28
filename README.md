@@ -99,7 +99,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/parkjunhong/ssh-clip-bridge/clipbridge"
+	"github.com/parkjunhong/ssh-clip-bridge/src/clipbridge"
 )
 
 func main() {

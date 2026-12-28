@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/parkjunhong/ssh-clip-bridge/clipbridge"
+	"github.com/parkjunhong/ssh-clip-bridge/src/clipbridge"
 )
 
 func TestDaemonTCPUnixRoundTripAndSecurity(t *testing.T) {

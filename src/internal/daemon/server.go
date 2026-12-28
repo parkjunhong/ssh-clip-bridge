@@ -23,7 +23,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/parkjunhong/ssh-clip-bridge/clipbridge"
+	"github.com/parkjunhong/ssh-clip-bridge/src/clipbridge"
 )
 
 // Options는 Write-Only 클립보드 브릿지 데몬 실행 옵션입니다.

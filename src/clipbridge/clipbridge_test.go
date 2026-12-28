@@ -5,7 +5,7 @@
 // @since : 2026-12-28
 // @desc : support macOS 11.2.3, Ubuntu 18.04 or higher, RockyOS 8 or higher, Arch Linux, Alpine Linux
 // @installation :
-// 1. `go test -race ./clipbridge/...`로 테스트를 실행하십시오.
+// 1. `go test -race ./src/clipbridge/...`로 테스트를 실행하십시오.
 // =======================================
 
 package clipbridge

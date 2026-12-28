@@ -24,7 +24,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/parkjunhong/ssh-clip-bridge/clipbridge"
+	"github.com/parkjunhong/ssh-clip-bridge/src/clipbridge"
 )
 
 // 서비스 유닛명, LaunchAgent 식별자 및 ~/.ssh/config 마커 블록 경계 상수입니다.

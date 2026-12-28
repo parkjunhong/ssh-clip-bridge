@@ -22,7 +22,7 @@ import (
 )
 
 // FileVersion은 동일 파일에 대한 당일 커밋 순번 기반 버전(YYYY.MM.DD.N)입니다.
-const FileVersion = "2026.12.28.1"
+const FileVersion = "2026.12.28.2"
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {

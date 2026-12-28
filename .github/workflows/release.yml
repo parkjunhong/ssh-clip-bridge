@@ -31,8 +31,8 @@ jobs:
 
       - name: Run quality gate before release
         run: |
-          test -z "$(gofmt -l clipbridge src)"
-          if grep -rnE '^[[:space:]]*_[[:space:]]*=' clipbridge src; then exit 1; fi
+          test -z "$(gofmt -l src)"
+          if grep -rnE '^[[:space:]]*_[[:space:]]*=' src; then exit 1; fi
           bash -n install/ssh-clip-bridge.completion install/ssh-clip-bridge.post-install scripts/install-ssh-clip-bridge.sh
           make check
 
